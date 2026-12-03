@@ -126,12 +126,12 @@ footer{padding-block:4px 14px}
 <script>
 {
 const STAGES=[
- {name:'물 한 잔',color:'#5fb6df',top:'#bfe7fa',cup:{wb:.78,wt:.86,h:.72,mat:'mug',body:'#ece6dc',handle:1},order:.5,steps:10,zeta:.03,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff'},
- {name:'아메리카노',color:'#3d2012',top:'#6b3b1f',cup:{wb:.64,wt:.76,h:.8,mat:'mug',body:'#f3efe8',handle:1},order:.65,steps:20,zeta:.045,foamMax:.03,foamRate:.15,foamRest:.015,foamDecay:.01,foamColor:'#b9824f',hot:1},
- {name:'콜라',color:'#3a160b',top:'#6a2c16',cup:{wb:.46,wt:.56,h:1.3,mat:'glass'},order:.75,steps:30,zeta:.04,foamMax:.1,foamRate:.5,foamRest:.008,foamDecay:.05,foamColor:'#d8b48e',bubbles:1},
- {name:'카페라떼',color:'#c48f5e',top:'#e3b88a',cup:{wb:.5,wt:1.0,h:.62,mat:'mug',body:'#f6f1ea',handle:1},order:.8,steps:30,zeta:.07,foamMax:.07,foamRate:.3,foamRest:.07,foamColor:'#f7ead8',art:1},
- {name:'생맥주',color:'#f0a419',top:'#ffc955',cup:{wb:.62,wt:.72,h:1.15,mat:'glass',handle:1},order:.85,steps:40,zeta:.05,foamMax:.16,foamRate:.6,foamRest:.11,foamDecay:.012,foamColor:'#fff6e2',bubbles:1},
- {name:'마티니',color:'#d9e6a8',top:'#f3f9da',cup:{wb:.04,wt:1.1,h:.55,mat:'glass',stem:.55},order:.85,steps:50,zeta:.035,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff',olive:1}
+ {name:'물 한 잔',color:'#5fb6df',top:'#bfe7fa',cup:{wb:.78,wt:.86,h:.72,mat:'mug',body:'#ece6dc',handle:1},order:.5,steps:8,zeta:.03,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff'},
+ {name:'아메리카노',color:'#3d2012',top:'#6b3b1f',cup:{wb:.64,wt:.76,h:.8,mat:'mug',body:'#f3efe8',handle:1},order:.65,steps:12,zeta:.045,foamMax:.03,foamRate:.15,foamRest:.015,foamDecay:.01,foamColor:'#b9824f',hot:1},
+ {name:'콜라',color:'#3a160b',top:'#6a2c16',cup:{wb:.46,wt:.56,h:1.3,mat:'glass'},order:.75,steps:16,zeta:.04,foamMax:.1,foamRate:.5,foamRest:.008,foamDecay:.05,foamColor:'#d8b48e',bubbles:1},
+ {name:'카페라떼',color:'#c48f5e',top:'#e3b88a',cup:{wb:.5,wt:1.0,h:.62,mat:'mug',body:'#f6f1ea',handle:1},order:.8,steps:20,zeta:.07,foamMax:.07,foamRate:.3,foamRest:.07,foamColor:'#f7ead8',art:1},
+ {name:'생맥주',color:'#f0a419',top:'#ffc955',cup:{wb:.62,wt:.72,h:1.15,mat:'glass',handle:1},order:.85,steps:26,zeta:.05,foamMax:.16,foamRate:.6,foamRest:.11,foamDecay:.012,foamColor:'#fff6e2',bubbles:1},
+ {name:'마티니',color:'#d9e6a8',top:'#f3f9da',cup:{wb:.04,wt:1.1,h:.55,mat:'glass',stem:.55},order:.85,steps:32,zeta:.035,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff',olive:1}
 ];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
@@ -140,7 +140,7 @@ const resize=()=>{const r=stage.getBoundingClientRect();DPR=Math.min(2,window.de
 const stageRO=new ResizeObserver(resize);stageRO.observe(stage);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261203-220104';
+const BUILD='20261203-224607';
 const checkUpdate=()=>{if(!/\.github\.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('sv_upd')===m[1])return;sessionStorage.setItem('sv_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})};
@@ -169,17 +169,30 @@ const levelOf=(c,A)=>{const a=(c.wt-c.wb)/(2*c.h);if(Math.abs(a)<1e-6)return A/c
 /* ---------- sensors ---------- */
 addEventListener('deviceorientation',e=>{if(e.beta==null)return;if(!sens.ok){sens.ok=true;ui()}sens.beta=e.beta;sens.gamma=e.gamma;
  const now=performance.now();sens.hist.push([now,e.beta,e.gamma]);while(sens.hist.length&&now-sens.hist[0][0]>1500)sens.hist.shift()});
-const grav={x:0,y:0,z:9.8};let stepArm=false,lastStep=0;
+/* pedometer without GPS: each step is one bounce of the vertical acceleration.
+   Smooth it, find peaks, and only count a peak that rises above an adaptive threshold
+   after a dip below zero (so one bounce is one step), at most ~3.5 steps per second. */
+const grav={x:0,y:0,z:9.8};
+const ped={vf:0,prev:0,rising:false,last:0,peak:1.2,valley:true};
 addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
  grav.x+=(a.x-grav.x)*.08;grav.y+=(a.y-grav.y)*.08;grav.z+=(a.z-grav.z)*.08;
  const lx=a.x-grav.x,ly=a.y-grav.y,lz=a.z-grav.z;
  const g=Math.hypot(grav.x,grav.y,grav.z)||9.8;
- sens.ax=lx;sens.ay=ly;
+ sens.ax=lx;sens.ay=ly;sens.motion=Math.hypot(lx,ly,lz);
  const vert=(lx*grav.x+ly*grav.y+lz*grav.z)/g;
- const now=performance.now();
- if(Math.abs(vert)>1.5&&!stepArm&&now-lastStep>320){stepArm=true;lastStep=now;step(false)}
- if(Math.abs(vert)<.4)stepArm=false;
+ const now=performance.now();ped.vf+=(vert-ped.vf)*.3;const v=ped.vf;
+ if(v<-Math.max(.12,ped.peak*.2))ped.valley=true;
+ if(v>ped.prev)ped.rising=true;
+ else if(ped.rising&&v<ped.prev){ped.rising=false;const pk=ped.prev,thr=Math.max(.35,ped.peak*.45);
+  if(pk>thr&&ped.valley&&now-ped.last>280){ped.last=now;ped.valley=false;ped.peak=ped.peak*.75+Math.min(pk,6)*.25;step(false)}}
+ if(now-ped.last>2500)ped.peak=Math.max(.8,ped.peak*.995);
+ ped.prev=v;
 });
+/* the phone is still: angle barely changes for 1 s and no acceleration */
+function stillness(){const h=sens.hist,now=performance.now();if(!sens.ok||h.length<6||now-h[0][0]<1000)return{ok:false,mb:0,mg:0};
+ let b1=1e9,b2=-1e9,g1=1e9,g2=-1e9,mb=0,mg=0;
+ for(const s of h){b1=Math.min(b1,s[1]);b2=Math.max(b2,s[1]);g1=Math.min(g1,s[2]);g2=Math.max(g2,s[2]);mb+=s[1];mg+=s[2]}
+ mb/=h.length;mg/=h.length;return{ok:b2-b1<.8&&g2-g1<.8&&(sens.motion||0)<.4,mb,mg}}
 function askSensors(){try{const p=[];
  if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)p.push(DeviceOrientationEvent.requestPermission());
  if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission)p.push(DeviceMotionEvent.requestPermission());
@@ -193,14 +206,12 @@ function startStage(i){askSensors();keepAwake();S.idx=i;S.vol=0;S.foam=0;S.sx=S.
 function recalibrate(){askSensors();S.phase='calib';S.calibNext='menu';S.hold=0;S.idx=4;S.vol=.82;S.foam=.12;$('menu').hidden=true;$('result').hidden=true;ui()}
 function calibDone(){const n=S.calibNext;S.calibNext=null;S.hold=0;if(n==='menu')toMenu();else{S.phase='pour';ui()}}
 /* level calibration: phone lying flat on the floor, still for 2 s -> store the sensor's own zero */
-function calibStep(dt){const h=sens.hist,now=performance.now();let ok=false,mb=0,mg=0;
- if(sens.ok&&h.length>5&&now-h[0][0]>1000){let b1=1e9,b2=-1e9,g1=1e9,g2=-1e9;
-  for(const s of h){b1=Math.min(b1,s[1]);b2=Math.max(b2,s[1]);g1=Math.min(g1,s[2]);g2=Math.max(g2,s[2]);mb+=s[1];mg+=s[2]}
-  mb/=h.length;mg/=h.length;ok=b2-b1<.8&&g2-g1<.8&&Math.abs(mb)<20&&Math.abs(mg)<20&&Math.hypot(sens.ax,sens.ay)<.5}
+function calibStep(dt){const s=stillness(),mb=s.mb,mg=s.mg,ok=s.ok&&Math.abs(mb)<20&&Math.abs(mg)<20;
  S.hold=ok?S.hold+dt:0;
  if(S.hold>=2){sens.b0=mb;sens.g0=mg;sens.cal=true;try{localStorage.setItem('serve-level',JSON.stringify({b:mb,g:mg}))}catch(e){}S.cd=0;buzz();calibDone()}}
 function depart(){const st=STAGES[S.idx];if(S.vol<st.order)return;S.depart=Math.min(1,S.vol);S.phase='walk';S.steps=0;S.pour=false;ui()}
-function step(fake){if(S.phase!=='walk')return;S.steps++;
+function step(fake){if(S.phase!=='walk')return;S.steps++;S.stepFx=1;
+ if(!fake){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
  if(fake){const s=Math.random()<.5?-1:1;S.ax+=s*(1.2+Math.random()*2.4)*(1+S.idx*.12);S.az+=(Math.random()-.3)*2.6}
  if(S.steps>=STAGES[S.idx].steps){S.phase='arrive';S.hold=0;S.walk=false;ui()}}
 function finish(gaveUp){const st=STAGES[S.idx];S.phase='result';S.pour=S.walk=false;
@@ -249,8 +260,12 @@ function physics(dt){const st=STAGES[S.idx],c=st.cup;
  for(const p of S.drops){p.vy-=5*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}
  S.drops=S.drops.filter(p=>p.y>-.7-(c.stem||0));
  S.flash=Math.max(0,S.flash-dt*1.5);S.cd=Math.max(0,S.cd-dt);
- if(S.phase==='arrive'){const calm=Math.abs(S.tx)<5&&Math.abs(S.tz)<5&&Math.hypot(S.ax,S.az)<1.2&&!S.drag&&!S.walk;
-  S.hold=calm?S.hold+dt:Math.max(0,S.hold-dt*2);if(S.hold>=2)finish()}}
+ /* set down: only a phone resting perfectly still (on a table) for 1.5 s ends the serve */
+ if(S.phase==='arrive'){let calm;
+  if(sens.ok)calm=stillness().ok&&Math.abs(S.tx)<6&&Math.abs(S.tz)<6;
+  else calm=Math.abs(S.tx)<3&&Math.abs(S.tz)<3&&Math.hypot(S.ax,S.az)<.3&&!S.drag&&!S.walk&&!Object.values(S.keys).some(Boolean);
+  S.hold=calm?S.hold+dt:0;if(S.hold>=1.5)finish()}
+ S.stepFx=Math.max(0,(S.stepFx||0)-dt*3)}
 function spawn(col,c){if(S.drops.length>140||Math.random()>.6)return;const a=Math.atan2(S.sz,S.sx)+(Math.random()-.5)*.5,r=c.wt/2;
  S.drops.push({x:r*Math.cos(a),y:c.h,z:r*Math.sin(a),vx:Math.cos(a)*(.3+Math.random()*.5),vy:.25,vz:Math.sin(a)*(.3+Math.random()*.5),col,r:.025+Math.random()*.03})}
 function buzz(){if(S.cd>0)return;S.cd=.25;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
@@ -383,14 +398,15 @@ function ui(){const st=STAGES[S.idx],ph=S.phase;
  $('mk').hidden=ph!=='pour';$('mk').style.left=`calc(${st.order*100}% - 1px)`;
  const hint={pour:`주문선(${Math.round(st.order*100)}%)까지 채우면 출발할 수 있어요.`+(st.foamMax>.05?' 거품이 가라앉길 기다려도 돼요.':''),
   walk:sens.ok?'폰을 쟁반처럼 수평으로 들고 걸어가세요.':'걷기 버튼을 누른 채, 화면을 끌어 균형을 잡으세요.',
-  calib:'수평 맞추기: 폰을 바닥에 화면이 위로 오게 내려놓고 2초간 가만히 두세요.',arrive:'도착! 수평으로 2초간 가만히 들고 있으면 내려놓아요.',menu:'',result:''}[ph];
+  calib:'수평 맞추기: 폰을 바닥에 화면이 위로 오게 내려놓고 2초간 가만히 두세요.',arrive:sens.ok?'도착! 테이블이나 바닥에 폰을 내려놓고 손을 떼세요. 완전히 멈추면 끝나요.':'도착! 손을 떼고 기다리면 내려놓아요.',menu:'',result:''}[ph];
  $('hint').textContent=hint}
 let lastHud='';
 function hud(){const st=STAGES[S.idx],ph=S.phase;const pct=Math.round(Math.min(S.vol,1)*100);
  const s=`${pct}|${S.steps}|${ph}|${S.flash>.3}`;
  if(s!==lastHud){lastHud=s;$('pct').textContent=pct+'%';$('pct').classList.toggle('hurt',S.flash>.3);$('stp').textContent=ph==='menu'?'–':`${Math.min(S.steps,st.steps)}/${st.steps}`;
-  b2.disabled=ph==='pour'&&S.vol<st.order;if(ph==='pour')b2.className=S.vol>=st.order?'main':''}
- const w=ph==='pour'?Math.min(S.vol,1):ph==='walk'?S.steps/st.steps:ph==='arrive'||ph==='calib'?S.hold/2:0;
+  b2.disabled=ph==='pour'&&S.vol<st.order;}
+ {const sf=S.stepFx>.3;if(sf!==S._sf){S._sf=sf;$('stp').style.color=sf?'var(--mint)':''}if(ph==='pour')b2.className=S.vol>=st.order?'main':''}
+ const w=ph==='pour'?Math.min(S.vol,1):ph==='walk'?S.steps/st.steps:ph==='arrive'?S.hold/1.5:ph==='calib'?S.hold/2:0;
  const bar=$('bar');bar.style.width=(Math.min(w,1)*100)+'%';bar.style.background=ph==='arrive'||ph==='calib'?'var(--mint)':'var(--gold)'}
 
 function cupIcon(st){const c=st.cup,s=30/Math.max(c.wt,c.h+(c.stem||0)),bx=17,by=38-(c.stem||0)*s;
