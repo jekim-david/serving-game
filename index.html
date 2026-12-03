@@ -104,6 +104,7 @@ footer{padding-block:4px 14px}
     <p>폰이 쟁반이에요. 잔을 가득 채우고, 목표 걸음만큼 걸어가서, 조심히 내려놓으세요.</p>
     <span class="pill" id="pill">센서 확인 중</span>
     <div class="grid" id="cards"></div>
+    <div class="btns" style="margin-bottom:12px"><button id="recal">수평 다시 맞추기</button></div>
     <p class="note">걸으면서 화면을 봐야 하는 게임이에요. 장애물 없는 넓은 곳에서 주변을 살피며 플레이하세요.</p>
     <p class="note">센서가 없으면 데모 모드로 돌아가요. 화면을 끌거나 방향키로 기울이고, 걷기 버튼(또는 스페이스바)을 꾹 누르세요.</p>
   </section>
@@ -139,14 +140,15 @@ const resize=()=>{const r=stage.getBoundingClientRect();DPR=Math.min(2,window.de
 const stageRO=new ResizeObserver(resize);stageRO.observe(stage);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261203-213713';
+const BUILD='20261203-215439';
 const checkUpdate=()=>{if(!/\.github\.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('sv_upd')===m[1])return;sessionStorage.setItem('sv_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})};
 /* keep the screen on while carrying a drink (Android Chrome) */
 let wake=null;
 const keepAwake=()=>{try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(l=>{wake=l;l.addEventListener('release',()=>{wake=null})}).catch(()=>{})}catch(e){}};
-const sens={ok:false,beta:0,gamma:0,b0:0,g0:0,ax:0,ay:0};
+const sens={ok:false,beta:0,gamma:0,b0:0,g0:0,ax:0,ay:0,cal:false,hist:[]};
+try{const L=JSON.parse(localStorage.getItem('serve-level')||'null');if(L&&isFinite(L.b)&&isFinite(L.g)){sens.b0=L.b;sens.g0=L.g;sens.cal=true}}catch(e){}
 const S={phase:'menu',idx:4,view:'side',vol:.82,foam:.12,sx:0,vx:0,sz:0,vz:0,tx:0,tz:0,ax:0,az:0,steps:0,depart:0,hold:0,pour:false,walk:false,stepT:0,t:0,drops:[],cd:0,flash:0,art:1,drag:null,dtx:0,dtz:0,keys:{},h:0,edge:0};
 let best={};
 try{best=JSON.parse(localStorage.getItem('serve-best')||'{}')||{}}catch(e){}
@@ -158,7 +160,8 @@ const capA=c=>area(c,c.h);
 const levelOf=(c,A)=>{const a=(c.wt-c.wb)/(2*c.h);if(Math.abs(a)<1e-6)return A/c.wb;return(-c.wb+Math.sqrt(c.wb*c.wb+4*a*A))/(2*a)};
 
 /* ---------- sensors ---------- */
-addEventListener('deviceorientation',e=>{if(e.beta==null)return;if(!sens.ok){sens.ok=true;ui()}sens.beta=e.beta;sens.gamma=e.gamma});
+addEventListener('deviceorientation',e=>{if(e.beta==null)return;if(!sens.ok){sens.ok=true;ui()}sens.beta=e.beta;sens.gamma=e.gamma;
+ const now=performance.now();sens.hist.push([now,e.beta,e.gamma]);while(sens.hist.length&&now-sens.hist[0][0]>1500)sens.hist.shift()});
 const grav={x:0,y:0,z:9.8};let stepArm=false,lastStep=0;
 addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
  grav.x+=(a.x-grav.x)*.08;grav.y+=(a.y-grav.y)*.08;grav.z+=(a.z-grav.z)*.08;
@@ -176,9 +179,20 @@ function askSensors(){try{const p=[];
  Promise.all(p).catch(()=>{});}catch(e){}}
 
 /* ---------- game flow ---------- */
-function startStage(i){askSensors();keepAwake();S.idx=i;S.phase='pour';S.vol=0;S.foam=0;S.sx=S.vx=S.sz=S.vz=0;S.ax=S.az=0;S.steps=0;S.drops=[];S.art=1;S.hold=0;S.pour=S.walk=false;
- sens.b0=sens.beta;sens.g0=sens.gamma;$('menu').hidden=true;$('result').hidden=true;ui()}
-function depart(){const st=STAGES[S.idx];if(S.vol<st.order)return;S.depart=Math.min(1,S.vol);S.phase='walk';S.steps=0;S.pour=false;sens.b0=sens.beta;sens.g0=sens.gamma;ui()}
+function startStage(i){askSensors();keepAwake();S.idx=i;S.vol=0;S.foam=0;S.sx=S.vx=S.sz=S.vz=0;S.ax=S.az=0;S.steps=0;S.drops=[];S.art=1;S.hold=0;S.pour=S.walk=false;
+ let touch=false;try{touch=matchMedia('(pointer:coarse)').matches}catch(e){}
+ if(!sens.cal&&(sens.ok||touch)){S.phase='calib';S.calibNext='pour'}else S.phase='pour';
+ $('menu').hidden=true;$('result').hidden=true;ui()}
+function recalibrate(){askSensors();S.phase='calib';S.calibNext='menu';S.hold=0;S.idx=4;S.vol=.82;S.foam=.12;$('menu').hidden=true;$('result').hidden=true;ui()}
+function calibDone(){const n=S.calibNext;S.calibNext=null;S.hold=0;if(n==='menu')toMenu();else{S.phase='pour';ui()}}
+/* level calibration: phone lying flat on the floor, still for 2 s -> store the sensor's own zero */
+function calibStep(dt){const h=sens.hist,now=performance.now();let ok=false,mb=0,mg=0;
+ if(sens.ok&&h.length>5&&now-h[0][0]>1000){let b1=1e9,b2=-1e9,g1=1e9,g2=-1e9;
+  for(const s of h){b1=Math.min(b1,s[1]);b2=Math.max(b2,s[1]);g1=Math.min(g1,s[2]);g2=Math.max(g2,s[2]);mb+=s[1];mg+=s[2]}
+  mb/=h.length;mg/=h.length;ok=b2-b1<.8&&g2-g1<.8&&Math.abs(mb)<20&&Math.abs(mg)<20&&Math.hypot(sens.ax,sens.ay)<.5}
+ S.hold=ok?S.hold+dt:0;
+ if(S.hold>=2){sens.b0=mb;sens.g0=mg;sens.cal=true;try{localStorage.setItem('serve-level',JSON.stringify({b:mb,g:mg}))}catch(e){}S.cd=0;buzz();calibDone()}}
+function depart(){const st=STAGES[S.idx];if(S.vol<st.order)return;S.depart=Math.min(1,S.vol);S.phase='walk';S.steps=0;S.pour=false;ui()}
 function step(fake){if(S.phase!=='walk')return;S.steps++;
  if(fake){const s=Math.random()<.5?-1:1;S.ax+=s*(1.2+Math.random()*2.4)*(1+S.idx*.12);S.az+=(Math.random()-.3)*2.6}
  if(S.steps>=STAGES[S.idx].steps){S.phase='arrive';S.hold=0;S.walk=false;ui()}}
@@ -196,6 +210,7 @@ function toMenu(){S.phase='menu';S.idx=4;S.vol=.82;S.foam=.12;S.drops=[];$('resu
 /* ---------- physics ---------- */
 function physics(dt){const st=STAGES[S.idx],c=st.cup;
  if(S.phase==='menu'){S.tx=7*Math.sin(S.t*1.4);S.tz=4*Math.sin(S.t*.9+1);S.ax=S.az=0}
+ else if(S.phase==='calib'){S.tx=S.tz=S.ax=S.az=0;calibStep(dt)}
  else if(sens.ok){S.tx=clamp(sens.gamma-sens.g0,-60,60);S.tz=clamp(-(sens.beta-sens.b0),-60,60);const f=Math.min(1,dt*12);S.ax+=(sens.ax-S.ax)*f;S.az+=(sens.ay-S.az)*f}
  else{let kx=S.dtx,kz=S.dtz;if(S.keys.ArrowLeft)kx-=14;if(S.keys.ArrowRight)kx+=14;if(S.keys.ArrowUp)kz+=14;if(S.keys.ArrowDown)kz-=14;
   const j=S.walk&&S.phase==='walk'?1:0,f=Math.min(1,dt*6);
@@ -210,7 +225,7 @@ function physics(dt){const st=STAGES[S.idx],c=st.cup;
  const n=Math.ceil(dt/.004),d=dt/n;
  for(let i=0;i<n;i++){S.vx+=(om*om*(ex-S.sx)-2*ze*om*S.vx)*d;S.sx+=S.vx*d;S.vz+=(om*om*(ez-S.sz)-2*ze*om*S.vz)*d;S.sz+=S.vz*d}
  const m=Math.hypot(S.sx,S.sz),rr=c.wt/2,edge=h+m*rr;S.h=h;S.edge=edge;
- if(S.phase!=='menu'&&S.phase!=='result'){
+ if(S.phase!=='menu'&&S.phase!=='result'&&S.phase!=='calib'){
   const over=edge-c.h;
   if(over>0&&S.vol>0){S.vol-=Math.min(S.vol,3*over/c.h*dt);S.flash=.5;spawn(st.color,c);buzz()}
   const fo=edge+S.foam*c.h-c.h;
@@ -313,12 +328,30 @@ function drawIso(st,c){const q=.34,tot=c.h+(c.stem||0),wid=c.wt+(c.handle?.45:0)
 function drawLevel(){const r=24,x=16+r,y=16+r;ctx.fillStyle='rgba(20,12,8,.55)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r*.3,0,7);ctx.stroke();
  const ok=Math.abs(S.tx)<5&&Math.abs(S.tz)<5;ctx.fillStyle=ok?'#86dca8':'#ffb43a';ctx.beginPath();ctx.arc(x+clamp(-S.tx/25,-1,1)*r*.7,y+clamp(S.tz/25,-1,1)*r*.7,6,0,7);ctx.fill()}
 
+/* small second view: top view shows a side inset (and back again when swapped) */
+const inset=()=>{const w=Math.round(Math.min(W*.36,180)),h=Math.round(Math.min(H*.34,w*1.2));return{x:W-w-12,y:12,w,h}};
+function drawInset(v){const r=inset(),st=STAGES[S.idx],c=st.cup,sw=W,sh=H;
+ ctx.save();ctx.translate(r.x,r.y);ctx.beginPath();ctx.roundRect(0,0,r.w,r.h,12);ctx.clip();W=r.w;H=r.h;
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3a2418');g.addColorStop(1,'#1c110b');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ try{if(v==='side')drawSide(st,c);else drawTop(st,c)}finally{W=sw;H=sh;ctx.restore()}
+ ctx.strokeStyle='rgba(247,236,220,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,12);ctx.stroke();
+ ctx.fillStyle='rgba(20,12,8,.75)';ctx.beginPath();ctx.roundRect(r.x+6,r.y+6,64,24,8);ctx.fill();
+ ctx.fillStyle='#f7ecdc';ctx.font='14px "Gowun Dodum",sans-serif';ctx.textAlign='left';ctx.fillText((v==='side'?'옆':'위')+' ⇄ 탭',r.x+12,r.y+23)}
+function drawCalib(){ctx.fillStyle='rgba(20,12,8,.72)';ctx.fillRect(0,0,W,H);
+ const R=Math.min(W,H)*.28,x=W/2,y=H*.46,ok=S.hold>0;
+ ctx.fillStyle='#2f4a3a';ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,R*.22,0,7);ctx.moveTo(x-R,y);ctx.lineTo(x+R,y);ctx.moveTo(x,y-R);ctx.lineTo(x,y+R);ctx.stroke();
+ const bx=x+clamp(-sens.gamma/10,-1,1)*R*.8,by=y+clamp(-sens.beta/10,-1,1)*R*.8;
+ ctx.fillStyle=ok?'#86dca8':'#ffb43a';ctx.beginPath();ctx.arc(sens.ok?bx:x,sens.ok?by:y,R*.16,0,7);ctx.fill();
+ ctx.strokeStyle='#86dca8';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,R+10,-Math.PI/2,-Math.PI/2+2*Math.PI*clamp(S.hold/2,0,1));ctx.stroke();
+ ctx.fillStyle='#f7ecdc';ctx.textAlign='center';ctx.font=`${Math.round(clamp(W*.07,22,30))}px Jua,sans-serif`;ctx.fillText(sens.ok?(ok?'그대로 두세요…':'바닥에 내려놓으세요'):'센서를 찾는 중',x,y+R+48)}
 function draw(){ctx.setTransform(DPR,0,0,DPR,0,0);const st=STAGES[S.idx],c=st.cup;
  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#3a2418');bg.addColorStop(1,'#1c110b');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  const sp=ctx.createRadialGradient(W/2,H*.45,10,W/2,H*.45,Math.max(W,H)*.6);sp.addColorStop(0,'rgba(255,190,110,.2)');sp.addColorStop(1,'rgba(255,190,110,0)');ctx.fillStyle=sp;ctx.fillRect(0,0,W,H);
  if(S.view==='side')drawSide(st,c);else if(S.view==='top')drawTop(st,c);else drawIso(st,c);
  if(S.phase==='pour'&&S.pour&&S.view!=='top'){const x=S.view==='side'?W/2-(c.handle?.12*Math.min(W*.7/(c.wt+.45),H*.64/(c.h+(c.stem||0))):0):W/2;ctx.strokeStyle=st.color;ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H*.6);ctx.stroke()}
- if(S.phase!=='menu')drawLevel();
+ if(S.pip&&(S.view==='top'||S.view==='side'))drawInset(S.view==='top'?'side':'top');
+ if(S.phase==='calib')drawCalib();else if(S.phase!=='menu')drawLevel();
  if(S.flash>0){const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.7);v.addColorStop(0,'rgba(255,93,79,0)');v.addColorStop(1,`rgba(255,93,79,${S.flash*.5})`);ctx.fillStyle=v;ctx.fillRect(0,0,W,H)}}
 
 /* ---------- UI ---------- */
@@ -328,36 +361,43 @@ function ui(){const st=STAGES[S.idx],ph=S.phase;
  $('pill').textContent=sens.ok?'센서 연결됨: 실제로 들고 걸어보세요':'데모 모드: 이 화면에선 센서를 쓸 수 없어요';
  $('stg').textContent=ph==='menu'?'한 방울도 흘리지 마':`${S.idx+1}단계 · ${st.name}`;
  b1.hidden=!(ph==='pour'||ph==='walk');b2.hidden=ph==='menu'||ph==='result';
+ if(ph==='calib'){b2.textContent='건너뛰기';b2.className=''}
  if(ph==='pour'){b1.textContent='꾹 눌러 따르기';b2.textContent='출발 →';b2.className='';}
  if(ph==='walk'){b1.textContent=sens.ok?'버튼으로 걷기':'꾹 눌러 걷기';b2.textContent='포기';b2.className=''}
  if(ph==='arrive'){b2.textContent='포기';b2.className=''}
  $('mk').hidden=ph!=='pour';$('mk').style.left=`calc(${st.order*100}% - 1px)`;
  const hint={pour:`주문선(${Math.round(st.order*100)}%)까지 채우면 출발할 수 있어요.`+(st.foamMax>.05?' 거품이 가라앉길 기다려도 돼요.':''),
-  walk:sens.ok?'폰을 쟁반처럼 들고 걸어가세요.':'걷기 버튼을 누른 채, 화면을 끌어 균형을 잡으세요.',arrive:'도착! 수평으로 2초간 가만히 들고 있으면 내려놓아요.',menu:'',result:''}[ph];
+  walk:sens.ok?'폰을 쟁반처럼 수평으로 들고 걸어가세요.':'걷기 버튼을 누른 채, 화면을 끌어 균형을 잡으세요.',
+  calib:'수평 맞추기: 폰을 바닥에 화면이 위로 오게 내려놓고 2초간 가만히 두세요.',arrive:'도착! 수평으로 2초간 가만히 들고 있으면 내려놓아요.',menu:'',result:''}[ph];
  $('hint').textContent=hint}
 let lastHud='';
 function hud(){const st=STAGES[S.idx],ph=S.phase;const pct=Math.round(Math.min(S.vol,1)*100);
  const s=`${pct}|${S.steps}|${ph}|${S.flash>.3}`;
  if(s!==lastHud){lastHud=s;$('pct').textContent=pct+'%';$('pct').classList.toggle('hurt',S.flash>.3);$('stp').textContent=ph==='menu'?'–':`${Math.min(S.steps,st.steps)}/${st.steps}`;
   b2.disabled=ph==='pour'&&S.vol<st.order;if(ph==='pour')b2.className=S.vol>=st.order?'main':''}
- const w=ph==='pour'?Math.min(S.vol,1):ph==='walk'?S.steps/st.steps:ph==='arrive'?S.hold/2:0;
- const bar=$('bar');bar.style.width=(w*100)+'%';bar.style.background=ph==='arrive'?'var(--mint)':'var(--gold)'}
+ const w=ph==='pour'?Math.min(S.vol,1):ph==='walk'?S.steps/st.steps:ph==='arrive'||ph==='calib'?S.hold/2:0;
+ const bar=$('bar');bar.style.width=(Math.min(w,1)*100)+'%';bar.style.background=ph==='arrive'||ph==='calib'?'var(--mint)':'var(--gold)'}
 
 function cupIcon(st){const c=st.cup,s=30/Math.max(c.wt,c.h+(c.stem||0)),bx=17,by=38-(c.stem||0)*s;
  const p=[[bx-c.wb/2*s,by],[bx+c.wb/2*s,by],[bx+c.wt/2*s,by-c.h*s],[bx-c.wt/2*s,by-c.h*s]],f=st.order,yl=by-c.h*s*Math.sqrt(f)*.95;
  return `<svg viewBox="0 0 34 40" aria-hidden="true"><clipPath id="cl${st.name.length}${c.h}"><rect x="0" y="${yl}" width="34" height="40"/></clipPath><path d="M${p.map(q=>q.join(',')).join('L')}Z" fill="${st.color}" clip-path="url(#cl${st.name.length}${c.h})"/><path d="M${p[3].join(',')}L${p[0].join(',')}L${p[1].join(',')}L${p[2].join(',')}" fill="none" stroke="${c.mat==='mug'?c.body:'#cfe3f0'}" stroke-width="2" stroke-linejoin="round"/>${c.stem?`<path d="M17 ${by}V39M11 39H23" stroke="#cfe3f0" stroke-width="2"/>`:''}</svg>`}
 function renderCards(){$('cards').innerHTML=STAGES.map((st,i)=>{const b=best[i]||0;return `<button class="card" data-i="${i}">${cupIcon(st)}<div><b>${i+1}. ${st.name}</b><small>주문 ${Math.round(st.order*100)}% · ${st.steps}걸음</small><span class="st">${'★'.repeat(b)}${'☆'.repeat(3-b)}</span></div></button>`}).join('')}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)startStage(+b.dataset.i)});
-$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;[...$('views').children].forEach(x=>x.classList.toggle('on',x===b))});
+const syncViews=()=>[...$('views').children].forEach(x=>x.classList.toggle('on',x.dataset.v===S.view));
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;S.pip=S.view==='top';syncViews()});
+$('recal').addEventListener('click',recalibrate);
 const hold=on=>{if(S.phase==='pour')S.pour=on;else if(S.phase==='walk')S.walk=on;else{S.pour=S.walk=false}b1.classList.toggle('press',on)};
 b1.addEventListener('pointerdown',e=>{e.preventDefault();try{b1.setPointerCapture(e.pointerId)}catch(_){}hold(true)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b1.addEventListener(t,()=>hold(false)));
 b1.addEventListener('contextmenu',e=>e.preventDefault());
-b2.addEventListener('click',()=>{if(S.phase==='pour')depart();else toMenu()});
+b2.addEventListener('click',()=>{if(S.phase==='pour')depart();else if(S.phase==='calib')calibDone();else toMenu()});
 $('again').addEventListener('click',()=>startStage(S.idx));
 $('next').addEventListener('click',()=>startStage(Math.min(S.idx+1,STAGES.length-1)));
 $('tomenu').addEventListener('click',toMenu);
-stage.addEventListener('pointerdown',e=>{if(S.phase==='menu'||S.phase==='result')return;S.drag={x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+stage.addEventListener('pointerdown',e=>{
+ if(S.pip&&(S.view==='top'||S.view==='side')){const b=stage.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,r=inset();
+  if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h){S.view=S.view==='top'?'side':'top';syncViews();return}}
+ if(S.phase==='menu'||S.phase==='result'||S.phase==='calib')return;S.drag={x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{if(!S.drag)return;S.dtx=clamp((e.clientX-S.drag.x)*.16,-35,35);S.dtz=clamp(-(e.clientY-S.drag.y)*.16,-35,35)});
 ['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,()=>{S.drag=null;S.dtx=S.dtz=0}));
 addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){S.keys[e.key]=true;e.preventDefault()}if(e.code==='Space'&&!e.repeat){e.preventDefault();hold(true)}});
