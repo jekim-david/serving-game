@@ -127,12 +127,12 @@ footer{padding-block:4px 14px}
 <script>
 {
 const STAGES=[
- {name:'물 한 잔',color:'#5fb6df',top:'#bfe7fa',alpha:.38,cup:{wb:.7,wt:.8,h:.85,mat:'glass',t:.03,bt:.12},order:.5,steps:8,zeta:.03,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff',cold:1},
- {name:'아메리카노',color:'#3d2012',top:'#6b3b1f',alpha:.97,cup:{wb:.64,wt:.76,h:.8,mat:'glass',handle:1,t:.04,bt:.07},order:.65,steps:12,sway:1.18,zeta:.045,foamMax:.03,foamRate:.15,foamRest:.015,foamDecay:.01,foamColor:'#a8703e',hot:1,crema:1},
- {name:'콜라',color:'#240b04',top:'#5a220f',alpha:.95,cup:{wb:.56,wt:.72,h:.98,mat:'glass',t:.025,bt:.14},order:.75,steps:16,sway:2,zeta:.04,foamMax:.1,foamRate:.5,foamRest:.008,foamDecay:.05,foamColor:'#caa07a',bubbles:1,cold:1,ice:3},
- {name:'카페라떼',color:'#c48f5e',top:'#e3b88a',alpha:1,cup:{wb:.5,wt:1.0,h:.62,mat:'glass',handle:1,t:.03,bt:.06},order:.8,steps:20,sway:1.57,zeta:.07,foamMax:.07,foamRate:.3,foamRest:.07,foamColor:'#f7ead8',art:1},
- {name:'생맥주',color:'#f0a419',top:'#ffc955',alpha:.86,cup:{wb:.66,wt:.8,h:.98,mat:'glass',handle:1,t:.045,bt:.13},order:.85,steps:26,sway:1.74,foamDamp:.2,zeta:.05,foamMax:.16,foamRate:.6,foamRest:.11,foamDecay:.012,foamColor:'#fff6e2',bubbles:1,cold:1,head:1},
- {name:'마티니',color:'#d9e6a8',top:'#f3f9da',alpha:.55,cup:{wb:.04,wt:1.1,h:.55,mat:'glass',stem:.55,t:.015,bt:.03},order:.85,steps:32,zeta:.035,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff',olive:1,cold:1}
+ {name:'물 한 잔',color:'#5fb6df',top:'#bfe7fa',alpha:.38,cup:{pr:[[0,.33],[.12,.355],[.45,.385],[.85,.4]],mat:'glass',t:.035,bt:.14,pat:1},order:.5,steps:8,sway:1.02,zeta:.03,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff',cold:1},
+ {name:'아메리카노',color:'#3d2012',top:'#6b3b1f',alpha:.97,cup:{pr:[[0,.27],[.16,.36],[.42,.405],[.66,.39],[.8,.375]],mat:'glass',handle:1,t:.035,bt:.07,pat:2,gold:1},order:.65,steps:12,sway:1.33,zeta:.045,foamMax:.03,foamRate:.15,foamRest:.015,foamDecay:.01,foamColor:'#a8703e',hot:1,crema:1},
+ {name:'콜라',color:'#240b04',top:'#5a220f',alpha:.95,cup:{pr:[[0,.27],[.22,.305],[.5,.27],[.78,.32],[.98,.4]],mat:'glass',t:.025,bt:.14,pat:3},order:.75,steps:16,sway:2.28,zeta:.04,foamMax:.1,foamRate:.5,foamRest:.008,foamDecay:.05,foamColor:'#caa07a',bubbles:1,cold:1,ice:3},
+ {name:'카페라떼',color:'#c48f5e',top:'#e3b88a',alpha:1,cup:{pr:[[0,.2],[.1,.33],[.28,.44],[.48,.495],[.62,.5]],mat:'glass',handle:1,t:.03,bt:.06,pat:4,gold:1},order:.8,steps:20,sway:2.29,zeta:.07,foamMax:.07,foamRate:.3,foamRest:.07,foamColor:'#f7ead8',art:1},
+ {name:'생맥주',color:'#f0a419',top:'#ffc955',alpha:.86,cup:{pr:[[0,.33],[.1,.38],[.5,.415],[.86,.4],[.98,.405]],mat:'glass',handle:1,t:.045,bt:.13,pat:5},order:.85,steps:26,sway:2.37,foamDamp:.2,zeta:.05,foamMax:.16,foamRate:.6,foamRest:.11,foamDecay:.012,foamColor:'#fff6e2',bubbles:1,cold:1,head:1},
+ {name:'마티니',color:'#d9e6a8',top:'#f3f9da',alpha:.55,cup:{pr:[[0,.02],[.08,.12],[.22,.27],[.38,.41],[.55,.55]],mat:'glass',stem:.55,t:.015,bt:.03,pat:6,gold:1},order:.85,steps:32,sway:1.13,zeta:.035,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff',olive:1,cold:1}
 ];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
@@ -141,7 +141,7 @@ const resize=()=>{const r=stage.getBoundingClientRect();DPR=Math.min(2,window.de
 const stageRO=new ResizeObserver(resize);stageRO.observe(stage);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261204-141716';
+const BUILD='20261205-012205';
 const checkUpdate=()=>{if(!/\.github\.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('sv_upd')===m[1])return;sessionStorage.setItem('sv_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})};
@@ -162,10 +162,24 @@ const TIP=[1000,1500,2000,2500,3000,4000];
 const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 
 /* ---------- cup geometry (2D cross-section, units) ---------- */
-const halfW=(c,y)=>(c.wb+(c.wt-c.wb)*clamp(y,0,c.h)/c.h)/2;
-const area=(c,h)=>c.wb*h+(c.wt-c.wb)*h*h/(2*c.h);
-const capA=c=>area(c,c.h);
-const levelOf=(c,A)=>{const a=(c.wt-c.wb)/(2*c.h);if(Math.abs(a)<1e-6)return A/c.wb;return(-c.wb+Math.sqrt(c.wb*c.wb+4*a*A))/(2*a)};
+/* every glass has a curved inner profile pr: [height, radius] points, joined by a smooth cubic.
+   It is sampled once into a table; physics (fill level, slosh, spill) and drawing share it. */
+const PN=160;
+function prep(c){if(c._r)return c;const p=c.pr,n=p.length,m=p.map((q,k)=>{const a=p[Math.max(0,k-1)],b=p[Math.min(n-1,k+1)];return(b[1]-a[1])/(b[0]-a[0])});
+ c.h=p[n-1][0];c._r=new Float32Array(PN+1);c._a=new Float32Array(PN+1);
+ for(let i=0,k=0;i<=PN;i++){const y=c.h*i/PN;while(k<n-2&&y>p[k+1][0])k++;const y0=p[k][0],y1=p[k+1][0],d=y1-y0,t=clamp((y-y0)/d,0,1),t2=t*t,t3=t2*t;
+  c._r[i]=(2*t3-3*t2+1)*p[k][1]+(t3-2*t2+t)*d*m[k]+(-2*t3+3*t2)*p[k+1][1]+(t3-t2)*d*m[k+1];
+  if(i)c._a[i]=c._a[i-1]+(c._r[i]+c._r[i-1])*c.h/PN}
+ c.wb=2*c._r[0];c.wt=2*c._r[PN];c.wm=2*Math.max(...c._r);return c}
+const halfW=(c,y)=>{const f=clamp(y/c.h,0,1)*PN,i=Math.min(PN-1,Math.floor(f));return c._r[i]+(c._r[i+1]-c._r[i])*(f-i)};
+const area=(c,h)=>{const f=clamp(h/c.h,0,1)*PN,i=Math.min(PN-1,Math.floor(f));return c._a[i]+(c._a[i+1]-c._a[i])*(f-i)};
+const capA=c=>c._a[PN];
+const levelOf=(c,A)=>{const a=c._a;if(A<=0)return 0;if(A>=a[PN])return c.h*A/a[PN];let lo=0,hi=PN;while(hi-lo>1){const m=(lo+hi)>>1;if(a[m]<A)lo=m;else hi=m}
+ return c.h*(lo+(A-a[lo])/(a[hi]-a[lo]||1))/PN};
+STAGES.forEach(s=>prep(s.cup));
+/* outline of the glass for 2D drawing: right wall from bottom to top, n segments */
+const sideR=(c,n=24)=>Array.from({length:n+1},(_,i)=>[halfW(c,c.h*i/n),c.h*i/n]);
+const cupPoly=c=>{const r=sideR(c);return[[-r[0][0],0],...r,...r.slice().reverse().map(q=>[-q[0],q[1]])]};
 
 /* ---------- sensors ---------- */
 addEventListener('deviceorientation',e=>{if(e.beta==null)return;if(!sens.ok){sens.ok=true;ui()}sens.beta=e.beta;sens.gamma=e.gamma;
@@ -297,7 +311,7 @@ function drawSide(st,c){const tot=c.h+(c.stem||0),wid=c.wt+(c.handle?.45:0);
  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,by+2,c.wt*.5*k,8,0,0,7);ctx.fill();
  wood(W*.06,by,W*.88,14);
  if(c.stem){ctx.strokeStyle=wallColor(c);ctx.lineWidth=Math.max(3,.05*k);ctx.beginPath();ctx.moveTo(cx,cb);ctx.lineTo(cx,by-4);ctx.stroke();ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(cx-.28*k,by-3);ctx.lineTo(cx+.28*k,by-3);ctx.stroke()}
- const quad=[[-c.wb/2,0],[c.wb/2,0],[c.wt/2,c.h],[-c.wt/2,c.h]],h=S.h,ft=S.foam*c.h;
+ const quad=cupPoly(c),h=S.h,ft=S.foam*c.h;
  path(quad.map(P));ctx.fillStyle=c.mat==='mug'?'rgba(255,255,255,.07)':'rgba(255,255,255,.05)';ctx.fill();
  if(S.vol>.002){const liq=clipP(quad,p=>p[1]-(h+S.sx*p[0]));
   if(liq.length>2){const g=ctx.createLinearGradient(0,cb-(h+.1)*k,0,cb);g.addColorStop(0,st.top);g.addColorStop(1,st.color);path(liq.map(P));ctx.fillStyle=g;ctx.fill()}
@@ -307,7 +321,7 @@ function drawSide(st,c){const tot=c.h+(c.stem||0),wid=c.wt+(c.handle?.45:0);
   if(st.olive){const q=P([.04,h*.4]);ctx.strokeStyle='#c9a46b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(q[0]-.12*k,q[1]+.12*k);ctx.lineTo(q[0]+.25*k,q[1]-.4*k);ctx.stroke();ctx.fillStyle='#6f8f2e';ctx.beginPath();ctx.arc(q[0],q[1],.06*k,0,7);ctx.fill()}}
  if(S.phase==='pour'){const ho=levelOf(c,st.order*capA(c)),a=P([-halfW(c,ho),ho]),b=P([halfW(c,ho),ho]);ctx.setLineDash([6,5]);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a[0]-8,a[1]);ctx.lineTo(b[0]+8,b[1]);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#fff';ctx.font='14px "Gowun Dodum",sans-serif';ctx.textAlign='left';ctx.fillText('주문선',Math.min(b[0]+12,W-50),b[1]+5)}
- const lw=Math.max(4,.06*k);ctx.strokeStyle=wallColor(c);ctx.lineWidth=lw;ctx.lineJoin='round';ctx.beginPath();[quad[3],quad[0],quad[1],quad[2]].map(P).forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();
+ const lw=Math.max(4,.06*k);ctx.strokeStyle=wallColor(c);ctx.lineWidth=lw;ctx.lineJoin='round';ctx.beginPath();[...sideR(c).reverse().map(q=>[-q[0],q[1]]),...sideR(c)].map(P).forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();
  if(c.mat==='glass'){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;const a=P([-c.wb/2+.06,.1]),b=P([-c.wt/2+.07,c.h*.85]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
  if(c.handle){const y=c.h*.5,x=halfW(c,y)+.02,q=P([x,y]);ctx.strokeStyle=wallColor(c);ctx.lineWidth=lw*1.3;ctx.beginPath();ctx.arc(q[0],q[1],c.h*.24*k,-Math.PI/2,Math.PI/2);ctx.stroke()}
  const dg=danger(c);if(dg>0&&S.phase!=='menu'){const q=P([Math.sign(S.sx||1)*c.wt/2,c.h]);ctx.fillStyle=`rgba(255,93,79,${.55*dg})`;ctx.beginPath();ctx.arc(q[0],q[1],10+14*dg,0,7);ctx.fill()}
@@ -347,7 +361,7 @@ function drawIso(st,c){const q=.34,tot=c.h+(c.stem||0),wid=c.wt+(c.handle?.45:0)
  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,by+2,c.wt*.5*k,c.wt*.5*k*q,0,0,7);ctx.fill();
  const wc=wallColor(c),lw=Math.max(3,.045*k);
  if(c.stem){ctx.strokeStyle=wc;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(cx,cb);ctx.lineTo(cx,by);ctx.stroke();ctx.fillStyle=wc;ctx.beginPath();ctx.ellipse(cx,by,.28*k,.28*k*q,0,0,7);ctx.fill()}
- const rb=c.wb/2,rt=c.wt/2,body=[...ring(rb,()=>0,Math.PI,2*Math.PI),...ring(rt,()=>c.h,0,Math.PI)];
+ const rb=c.wb/2,rt=c.wt/2,sr=sideR(c),body=[...ring(rb,()=>0,Math.PI,2*Math.PI),...sr.map(q=>P(q[0],q[1],0)),...ring(rt,()=>c.h,0,Math.PI),...sr.slice().reverse().map(q=>P(-q[0],q[1],0))];
  path(body);ctx.fillStyle=c.mat==='mug'?'rgba(255,255,255,.08)':'rgba(255,255,255,.06)';ctx.fill();
  ctx.strokeStyle=wc;ctx.lineWidth=lw*.7;ctx.beginPath();ring(rt,()=>c.h,0,Math.PI).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
  if(S.vol>.002){const h=S.h,rl=halfW(c,h),sy=(x,z)=>Math.min(c.h,h+S.sx*x+S.sz*z),ft=S.foam*c.h,fy=(x,z)=>Math.min(c.h,sy(x,z)+ft);
@@ -356,7 +370,7 @@ function drawIso(st,c){const q=.34,tot=c.h+(c.stem||0),wid=c.wt+(c.handle?.45:0)
   path(ring(rl,sy,0,2*Math.PI,48));ctx.fillStyle=st.top;ctx.fill();
   if(ft>.002){const band=[...ring(rl,sy,Math.PI,2*Math.PI),...ring(rl,fy,2*Math.PI,Math.PI)];path(band);ctx.fillStyle=st.foamColor;ctx.fill();path(ring(rl,fy,0,2*Math.PI,48));ctx.fill()}
   if(st.olive){const p=P(.03,h*.45,0);ctx.fillStyle='#6f8f2e';ctx.beginPath();ctx.arc(p[0],p[1],.065*k,0,7);ctx.fill()}}
- ctx.strokeStyle=wc;ctx.lineWidth=lw;ctx.beginPath();let a=P(-rb,0,0),b=P(-rt,c.h,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);a=P(rb,0,0);b=P(rt,c.h,0);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+ ctx.strokeStyle=wc;ctx.lineWidth=lw;ctx.beginPath();for(const sg of[-1,1])sr.forEach((q,i)=>{const o=P(sg*q[0],q[1],0);i?ctx.lineTo(o[0],o[1]):ctx.moveTo(o[0],o[1])});ctx.stroke();let a,b;
  ctx.beginPath();ring(rb,()=>0,Math.PI,2*Math.PI).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
  ctx.beginPath();ring(rt,()=>c.h,Math.PI,2*Math.PI).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
  if(c.mat==='glass'){ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=3;a=P(-rb*.6,.08,-rb*.6);b=P(-rt*.6,c.h*.85,-rt*.6);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
@@ -418,12 +432,14 @@ function make3D(){const T=window.THREE;if(!T)return null;
   +'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'
   +'float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}';
  const U={h:{value:0},sl:{value:new T.Vector2()},ft:{value:0},time:{value:0},alpha:{value:1},bub:{value:0},rb:{value:.3},rt:{value:.4},H:{value:1},
-  kind:{value:0},art:{value:1},cold:{value:0},
+  kind:{value:0},art:{value:1},cold:{value:0},prof:{value:new Float32Array(17)},
   cTop:{value:new T.Color()},cDeep:{value:new T.Color()},cFoam:{value:new T.Color()},env:{value:envTex}};
+ /* inner wall radius at height y, from 17 samples of the curved profile (loop keeps indexing legal on GLSL ES 1.0) */
+ const WALL='uniform float prof[17];float wallR(float y){float f=clamp(y/H,0.,1.)*16.,r=prof[16];for(int i=0;i<16;i++){if(f>=float(i)&&f<float(i)+1.)r=mix(prof[i],prof[i+1],f-float(i));}return r;}';
  /* liquid: everything above the tilted surface plane is cut away.
     BACK faces seen through the cut are shaded as the surface itself (ray meets plane);
     FRONT faces are the body of the drink. kind: 1 crema, 2 latte art, 3 beer head */
- const LIQ=`uniform float h,ft,time,alpha,bub,rb,rt,H,kind,art;uniform vec2 sl;uniform vec3 cTop,cDeep,cFoam;varying vec3 vW;varying vec3 vN;${ENV}
+ const LIQ=`uniform float h,ft,time,alpha,bub,rb,rt,H,kind,art;uniform vec2 sl;uniform vec3 cTop,cDeep,cFoam;varying vec3 vW;varying vec3 vN;${ENV}${WALL}
  float yS(vec3 p){return h+sl.x*p.x-sl.y*p.z;}
  void main(){if(vW.y>yS(vW))discard;vec3 L=normalize(vec3(-.4,.8,.5));
  #ifdef BACK
@@ -432,7 +448,7 @@ function make3D(){const T=window.THREE;if(!T)return null;
   float r=length(p.xz),amp=.012+min(length(sl),.5)*.08,wv=sin(r*38.-time*5.);
   vec3 n=normalize(vec3(-sl.x,1.,sl.y)+vec3(p.x,0.,p.z)/(r+.001)*wv*amp);
   vec3 V=normalize(o-p),R=reflect(-V,n);float fr=pow(1.-max(dot(n,V),0.),4.),fo=step(.002,ft);
-  float lit=.72+.38*max(dot(n,L),0.),wr=rb+(rt-rb)*clamp(p.y/H,0.,1.),edge=smoothstep(wr-.1,wr,r);
+  float lit=.72+.38*max(dot(n,L),0.),wr=wallR(p.y),edge=smoothstep(wr-.1,wr,r);
   vec3 col=cTop*lit;
   if(fo>.5){vec2 q=p.xz;
    if(kind>.5&&kind<1.5){float m=vnoise(q*8.+vec2(time*.03,0.))*.65+vnoise(q*19.-vec2(0.,time*.02))*.35;
@@ -449,24 +465,32 @@ function make3D(){const T=window.THREE;if(!T)return null;
  #else
   vec3 N=normalize(vN),V=normalize(cameraPosition-vW);float dep=clamp((yS(vW)-vW.y)/max(h,.05),0.,1.);
   vec3 col=mix(cTop,cDeep,smoothstep(0.,1.,dep))*(.62+.38*max(dot(N,L),0.)+.2*max(dot(N,V),0.));
-  if(bub>.5){float a=atan(vW.z,vW.x),wr=rb+(rt-rb)*clamp(vW.y/H,0.,1.);vec2 gg=vec2(a*wr*26.,vW.y*26.-time*3.);vec2 id=floor(gg),f=fract(gg)-.5;
+  if(bub>.5){float a=atan(vW.z,vW.x),wr=wallR(vW.y);vec2 gg=vec2(a*wr*26.,vW.y*26.-time*3.);vec2 id=floor(gg),f=fract(gg)-.5;
    float col1=hash(vec2(id.x,1.)),rn=hash(id);
    if(col1>.5&&rn>.2){vec2 c=vec2((col1-.75)*.6,(rn-.5)*.5);float s=.08+.08*hash(id+3.),dd=length(f-c);
     col+=smoothstep(s,s*.55,dd)*.22+smoothstep(s*.45,0.,length(f-c-vec2(-.25*s,.25*s)))*.5;}}
   gl_FragColor=vec4(col,alpha);
  #endif
  }`;
- const FOAM=`uniform float h,ft,rb,rt,H;uniform vec2 sl;uniform vec3 cFoam;varying vec3 vW;varying vec3 vN;${ENV}
+ const FOAM=`uniform float h,ft,rb,rt,H;uniform vec2 sl;uniform vec3 cFoam;varying vec3 vW;varying vec3 vN;${ENV}${WALL}
  void main(){float ys=h+sl.x*vW.x-sl.y*vW.z;if(vW.y<ys||vW.y>ys+ft)discard;vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;
-  float a=atan(vW.z,vW.x),wr=rb+(rt-rb)*clamp(vW.y/H,0.,1.);vec2 g=vec2(a*wr,vW.y);
+  float a=atan(vW.z,vW.x),wr=wallR(vW.y);vec2 g=vec2(a*wr,vW.y);
   float b=vnoise(g*60.)*.6+vnoise(g*25.+5.)*.4,up=clamp((vW.y-ys)/max(ft,.001),0.,1.);
   gl_FragColor=vec4(cFoam*(.8+.2*max(dot(N,normalize(vec3(-.4,.8,.5))),0.))*(.84+.1*b+.08*up),1.);}`;
  /* glass: fresnel edges, reflections of the café, and on cold drinks frost + water drops below the liquid line */
- const GLASS=`uniform float h,cold,ice;uniform vec2 sl;varying vec3 vW;varying vec3 vN;${ENV}
+ const GLASS=`uniform float h,cold,ice,pat,gold,Hc;uniform vec2 sl;varying vec3 vW;varying vec3 vN;${ENV}
  void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);if(dot(N,V)<0.)N=-N;
   float c=max(dot(N,V),0.),fr=pow(1.-c,3.);vec3 R=reflect(-V,N);
   float sp=pow(max(dot(R,normalize(vec3(-.5,.8,.6))),0.),140.)*1.6+pow(max(dot(R,normalize(vec3(.7,.45,.5))),0.),50.)*.5;
   vec3 col=mix(vec3(.9,.96,1.),envAt(R),.6)+sp;float al=clamp(.05+fr*.8+sp,0.,1.);
+  if(ice<.5){/* etched decoration on the outside: 4 a vine with leaves, 6 an art-deco sunburst; gold lip on fine cups */
+   vec3 rd=normalize(vec3(vW.x,0.,vW.z)+vec3(1e-5));float ou=step(.2,dot(normalize(vN),rd)),a=atan(vW.z,vW.x),y=vW.y,et=0.;
+   if(pat>3.5&&pat<4.5){float yv=Hc*.76+.02*sin(a*9.),u=fract(a*9./6.2832)-.5,sd=mod(floor(a*9./6.2832),2.)*2.-1.;
+    et=smoothstep(.0055,.002,abs(y-yv))+smoothstep(1.,.55,length(vec2(u*4.,(y-yv-.032*sd)/.016)));}
+   else if(pat>5.5){float s=fract(a*28./6.2832);et=smoothstep(.08,.0,abs(s-.5))*step(Hc*.2,y)*step(y,Hc*.78)*(.6+.4*smoothstep(Hc*.2,Hc*.7,y))
+    +smoothstep(.006,.002,abs(y-Hc*.84))+smoothstep(.004,.0015,abs(y-Hc*.88));}
+   et=clamp(et,0.,1.)*ou*step(0.,y);col=mix(col,vec3(.98,.99,1.)*(.8+.35*max(dot(N,normalize(vec3(-.5,.8,.6))),0.)),.85*et);al=max(al,.72*et);
+   if(gold>.5&&y>Hc-.022){float gl=.55+.8*dot(envAt(R),vec3(.33));col=vec3(1.,.8,.42)*gl+sp*.8;al=max(al,.93);}}
   if(ice>.5){col=mix(col,vec3(.93,.97,1.),.5);al=clamp(al+.28,0.,1.);}
   else if(cold>.5){vec3 rad=normalize(vec3(vW.x,0.,vW.z)+vec3(1e-5));float outer=step(.2,dot(normalize(vN),rad));
    float ys=h+sl.x*vW.x-sl.y*vW.z,wet=outer*step(0.,vW.y)*smoothstep(ys+.06,ys-.03,vW.y);
@@ -478,7 +502,7 @@ function make3D(){const T=window.THREE;if(!T)return null;
  const liqBack=new T.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:LIQ,defines:{BACK:''},side:T.BackSide,transparent:true});
  const liqFront=new T.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:LIQ,side:T.FrontSide,transparent:true});
  const foamMat=new T.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FOAM,side:T.DoubleSide});
- const GU={env:U.env,h:U.h,sl:U.sl,cold:U.cold,ice:{value:0}};
+ const GU={env:U.env,h:U.h,sl:U.sl,cold:U.cold,ice:{value:0},pat:{value:0},gold:{value:0},Hc:U.H};
  const glassMat=new T.ShaderMaterial({uniforms:GU,vertexShader:VS,fragmentShader:GLASS,side:T.DoubleSide,transparent:true,depthWrite:false});
  const iceMat=new T.ShaderMaterial({uniforms:Object.assign({},GU,{ice:{value:1}}),vertexShader:VS,fragmentShader:GLASS,side:T.DoubleSide,transparent:true,depthWrite:false});
  const ices=[];for(let k=0;k<3;k++){const m=new T.Mesh(new T.BoxGeometry(.15,.13,.15),iceMat);m.renderOrder=2;m.visible=false;scene.add(m);ices.push(m)}
@@ -486,24 +510,51 @@ function make3D(){const T=window.THREE;if(!T)return null;
  const dropMesh=new T.InstancedMesh(new T.SphereGeometry(1,10,8),new T.MeshStandardMaterial({roughness:.15}),160);dropMesh.setColorAt(0,new T.Color());dropMesh.count=0;scene.add(dropMesh);
  const cams={main:new T.PerspectiveCamera(28,1,.05,60),inset:new T.PerspectiveCamera(28,1,.05,60)};
  let group=null,built=-1;const tmpM=new T.Matrix4(),tmpC=new T.Color(),V2=(x,y)=>new T.Vector2(x,y);
+/* relief cut into the outer wall: 1 crystal flutes + cut ring, 2 optic rings, 3 swirled ribs,
+    4 raised petals, 5 dimpled stein. d is how far the wall moves outward at angle a, height y. */
+ const TAU=Math.PI*2,fr=x=>x-Math.floor(x),sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+ function relief(c,a,y,r){const h=c.h;
+  switch(c.pat){
+   case 1:{const s=fr(a*14/TAU)-.5;return-.016*(1-4*s*s)*sst(.44*h,.36*h,y)-.007*Math.exp(-(((y-.56*h)/.009)**2))}
+   case 2:return .0042*(.5+.5*Math.cos(TAU*y/.065))*sst(.06,.14,y)*sst(h-.06,h-.14,y);
+   case 3:{const s=fr((a+y*2.2)*22/TAU);return .0055*(.5+.5*Math.cos(TAU*s))**2*sst(.03,.1,y)*sst(h-.1,h-.2,y)}
+   case 4:{const s=fr(a*9/TAU)-.5,l=Math.cos(Math.PI*s),yt=.07+.5*h*Math.sqrt(l);return .014*Math.sqrt(l)*sst(yt,yt-.07,y)}
+   case 5:{const dy=.115,y0=.1,nr=Math.floor((h*.9-y0)/dy)+1,row=clamp(Math.round((y-y0)/dy),0,nr-1),yc=y0+row*dy;
+    const u=(fr(a*13/TAU+(row%2)*.5)-.5)*TAU/13*r,q=(u/.085)**2+((y-yc)/.05)**2;return q<1?-.022*(1-q):0}}
+  return 0}
+ function sculpt(g,np,j0,j1,c){if(!c.pat||c.pat>5)return;const P=g.attributes.position,n=P.count;
+  for(let v=0;v<n;v++){const j=v%np;if(j<j0||j>j1)continue;const x=P.getX(v),y=P.getY(v),z=P.getZ(v),r=Math.hypot(x,z);if(r<1e-4)continue;
+   const k=(r+relief(c,Math.atan2(z,x),y,r))/r;P.setX(v,x*k);P.setZ(v,z*k)}
+  g.computeVertexNormals();const N=g.attributes.normal,last=n-np;/* weld the lathe seam so no line shows */
+  for(let j=0;j<np;j++){const a=j,b=last+j;const x=N.getX(a)+N.getX(b),y=N.getY(a)+N.getY(b),z=N.getZ(a)+N.getZ(b),l=Math.hypot(x,y,z)||1;N.setXYZ(a,x/l,y/l,z/l);N.setXYZ(b,x/l,y/l,z/l)}}
  function build(i){if(built===i)return;built=i;
   if(group){scene.remove(group);group.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
   group=new T.Group();const st=STAGES[i],c=st.cup,t=c.t||.03,bt=c.bt||.06,stem=c.stem||0,rb=c.wb/2,rt=c.wt/2,base=-(bt+stem);
-  const body=[V2(0,-bt),V2(Math.max(.01,rb+t-.015),-bt),V2(rb+t,-bt+.015),V2(rt+t,c.h-.01),V2(rt+t*.6,c.h+t*.35),V2(rt+.002,c.h),V2(rb+.002,0),V2(0,0)];
-  const gl=new T.Mesh(new T.LatheGeometry(body,72),glassMat);gl.renderOrder=4;group.add(gl);
-  if(stem){const sp=[V2(0,-bt),V2(.04,-bt),V2(.026,-bt-stem*.5),V2(.04,base+.03),V2(.3,base+.012),V2(.3,base),V2(0,base)];const s=new T.Mesh(new T.LatheGeometry(sp,48),glassMat);s.renderOrder=4;group.add(s)}
-  if(c.handle){const hy=c.h*.5,hx=rb+(rt-rb)*.5+t,R=c.h*.24;const hm=new T.Mesh(new T.TorusGeometry(R,.04,14,40,Math.PI),glassMat);hm.rotation.z=-Math.PI/2;hm.position.set(hx,hy,0);hm.renderOrder=4;group.add(hm)}
-  const inner=new T.LatheGeometry([V2(0,.002),V2(Math.max(.01,rb-.003),.002),V2(rt-.004,c.h)],72);
+  /* body: outer wall follows the curved profile (+ wall thickness), over a rounded lip, back down the inside */
+  const NY=Math.round(c.h/.011),out=[],inn=[];
+  for(let k=0;k<=NY;k++){const y=c.h*k/NY;out.push(V2(halfW(c,y)+t,y));inn.push(V2(halfW(c,y)+.002,y))}
+  out[NY].y=c.h-.01;
+  const body=[V2(0,-bt),V2(Math.max(.01,rb+t-.02),-bt),V2(rb+t-.004,-bt+.012),V2(rb+t,-bt*.5),...out,V2(rt+t*.6,c.h+t*.35),...inn.reverse(),V2(0,0)];
+  const bg=new T.LatheGeometry(body,168);sculpt(bg,body.length,4,4+NY,c);
+  const gl=new T.Mesh(bg,glassMat);gl.renderOrder=4;group.add(gl);
+  if(stem){/* drawn stem with a small glass knot and a flared foot */
+   const sp=[V2(0,-bt),V2(.045,-bt),V2(.03,-bt-.05),V2(.022,-bt-stem*.2),V2(.026,-bt-stem*.32),V2(.05,-bt-stem*.38),V2(.026,-bt-stem*.44),V2(.02,-bt-stem*.6),V2(.024,base+.08),V2(.06,base+.03),V2(.2,base+.016),V2(.29,base+.01),V2(.3,base+.004),V2(.29,base),V2(0,base)];
+   const s=new T.Mesh(new T.LatheGeometry(sp,64),glassMat);s.renderOrder=4;group.add(s)}
+  if(c.handle){/* an ear-shaped handle: rises from the upper wall, swings out and tucks back in low */
+   const y1=c.h*.8,y2=c.h*.2,x1=halfW(c,y1)+t*.5,x2=halfW(c,y2)+t*.5,R=.2+c.h*.12;
+   const pts=[[x1,y1],[x1+R*.5,y1+.05],[x1+R*.95,y1-.04],[x1+R*.9,(y1+y2)*.5],[x2+R*.55,y2+.03],[x2+R*.2,y2-.015],[x2,y2]].map(q=>new T.Vector3(q[0],q[1],0));
+   const hm=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,false,'catmullrom',.5),90,.034,12,false),glassMat);hm.renderOrder=4;group.add(hm)}
+  const inner=new T.LatheGeometry([V2(0,.002),...sideR(c,48).map(q=>V2(Math.max(.01,q[0]-.004),Math.max(.002,q[1])))],96);
   const lb=new T.Mesh(inner,liqBack);lb.renderOrder=1;const lf=new T.Mesh(inner,liqFront);lf.renderOrder=3;const fm=new T.Mesh(inner,foamMat);
   group.userData.liq=[lb,lf,fm];group.add(lb,lf,fm);
   if(st.olive){const om=new T.MeshStandardMaterial({color:0x6f8f2e,roughness:.4});const o=new T.Mesh(new T.SphereGeometry(.07,20,14),om);o.position.set(.04,c.h*.32,0);group.add(o);
    const pk=new T.Mesh(new T.CylinderGeometry(.008,.008,.7,6),new T.MeshStandardMaterial({color:0xc9a46b}));pk.position.set(.12,c.h*.55,0);pk.rotation.z=-.45;group.add(pk)}
-  scene.add(group);tray.position.y=base-.03;rim.position.y=base;shadow.position.y=base+.002;shadow.scale.set(c.wt*1.7,c.wt*1.7,1);
-  U.rb.value=rb;U.rt.value=rt;U.H.value=c.h;U.cTop.value.set(st.top);U.cDeep.value.set(st.color);U.cFoam.value.set(st.foamColor);U.alpha.value=st.alpha||.92;U.bub.value=st.bubbles?1:0;U.kind.value=st.crema?1:st.art?2:st.head?3:0;U.cold.value=st.cold?1:0;cams.main.userData.snap=cams.inset.userData.snap=true;
+  scene.add(group);tray.position.y=base-.03;rim.position.y=base;shadow.position.y=base+.002;shadow.scale.set(Math.max(c.wt,c.wm)*1.7,Math.max(c.wt,c.wm)*1.7,1);
+  U.rb.value=rb;U.rt.value=rt;U.H.value=c.h;for(let k=0;k<=16;k++)U.prof.value[k]=halfW(c,c.h*k/16);GU.pat.value=c.pat||0;GU.gold.value=c.gold?1:0;U.cTop.value.set(st.top);U.cDeep.value.set(st.color);U.cFoam.value.set(st.foamColor);U.alpha.value=st.alpha||.92;U.bub.value=st.bubbles?1:0;U.kind.value=st.crema?1:st.art?2:st.head?3:0;U.cold.value=st.cold?1:0;cams.main.userData.snap=cams.inset.userData.snap=true;
   stream.material.color.set(st.color)}
  /* camera per view; when the view changes the camera glides to its new place instead of jumping */
  const tp=new T.Vector3(),tl=new T.Vector3(),tu=new T.Vector3();
- function fit(cam,view,aspect,dt){const c=STAGES[S.idx].cup,bot=-((c.bt||.06)+(c.stem||0)),top=c.h+.06,Ht=top-bot,xc=c.handle?.1:0,Wt=c.wt+.2+(c.handle?.45:0),tf=Math.tan(cam.fov*Math.PI/360);
+ function fit(cam,view,aspect,dt){const c=STAGES[S.idx].cup,bot=-((c.bt||.06)+(c.stem||0)),top=c.h+.06,Ht=top-bot,xc=c.handle?.1:0,Wt=Math.max(c.wt,c.wm)+.2+(c.handle?.45:0),tf=Math.tan(cam.fov*Math.PI/360);
   cam.aspect=aspect;
   if(view==='top'){const d=Wt*1.1/(2*tf*Math.min(1,aspect));tp.set(xc,top+d,.0001);tl.set(xc,0,0);tu.set(0,0,-1)}
   else{const el=view==='side'?.14:.62,hs=view==='side'?Ht:Ht*.85+c.wt*.55,d=Math.max(hs/(2*tf),Wt/(2*tf*aspect))*(view==='side'?1.2:1.25),yc=(top+bot)/2;
@@ -582,8 +633,8 @@ function hud(){const st=STAGES[S.idx],ph=S.phase;const pct=Math.round(Math.min(S
  const bar=$('bar');bar.style.width=(Math.min(w,1)*100)+'%';bar.style.background=ph==='arrive'||ph==='calib'?'var(--mint)':'var(--gold)'}
 
 function cupIcon(st){const c=st.cup,s=30/Math.max(c.wt,c.h+(c.stem||0)),bx=17,by=38-(c.stem||0)*s;
- const p=[[bx-c.wb/2*s,by],[bx+c.wb/2*s,by],[bx+c.wt/2*s,by-c.h*s],[bx-c.wt/2*s,by-c.h*s]],f=st.order,yl=by-c.h*s*Math.sqrt(f)*.95;
- return `<svg viewBox="0 0 34 40" aria-hidden="true"><clipPath id="cl${st.name.length}${c.h}"><rect x="0" y="${yl}" width="34" height="40"/></clipPath><path d="M${p.map(q=>q.join(',')).join('L')}Z" fill="${st.color}" clip-path="url(#cl${st.name.length}${c.h})"/><path d="M${p[3].join(',')}L${p[0].join(',')}L${p[1].join(',')}L${p[2].join(',')}" fill="none" stroke="${c.mat==='mug'?c.body:'#cfe3f0'}" stroke-width="2" stroke-linejoin="round"/>${c.stem?`<path d="M17 ${by}V39M11 39H23" stroke="#cfe3f0" stroke-width="2"/>`:''}</svg>`}
+ const r=sideR(c,12).map(q=>[q[0]*s,by-q[1]*s]),R=r.map(q=>[(bx+q[0]).toFixed(2),q[1].toFixed(2)]),L=r.map(q=>[(bx-q[0]).toFixed(2),q[1].toFixed(2)]).reverse(),p=[...R,...L],f=st.order,yl=by-c.h*s*Math.sqrt(f)*.95;
+ return `<svg viewBox="0 0 34 40" aria-hidden="true"><clipPath id="cl${st.name.length}${c.h}"><rect x="0" y="${yl}" width="34" height="40"/></clipPath><path d="M${p.map(q=>q.join(',')).join('L')}Z" fill="${st.color}" clip-path="url(#cl${st.name.length}${c.h})"/><path d="M${[...L,...R].map(q=>q.join(',')).join('L')}" fill="none" stroke="${c.mat==='mug'?c.body:'#cfe3f0'}" stroke-width="2" stroke-linejoin="round"/>${c.stem?`<path d="M17 ${by}V39M11 39H23" stroke="#cfe3f0" stroke-width="2"/>`:''}</svg>`}
 function renderCards(){$('cards').innerHTML=STAGES.map((st,i)=>{const b=best[i]||0;return `<button class="card" data-i="${i}">${cupIcon(st)}<div><b>${i+1}. ${st.name}</b><small>주문 ${Math.round(st.order*100)}% · ${st.steps}걸음</small><span class="st">${'★'.repeat(b)}${'☆'.repeat(3-b)}</span></div></button>`}).join('')}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)startStage(+b.dataset.i)});
 const syncViews=()=>[...$('views').children].forEach(x=>x.classList.toggle('on',x.dataset.v===S.view));
