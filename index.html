@@ -133,15 +133,15 @@ footer{padding-block:4px 14px}
 <script>
 {
 const STAGES=[
- {name:'물 한 잔',color:'#5fb6df',top:'#bfe7fa',alpha:.38,cup:{pr:[[0,.33],[.12,.355],[.45,.385],[.85,.4]],mat:'glass',tint:'#cfe9f7',t:.035,bt:.14,pat:1},orders:[.5,.62,.74],steps:8,sway:1.02,zeta:.03,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff',cold:1},
- {name:'아메리카노',color:'#3d2012',top:'#6b3b1f',alpha:.97,cup:{pr:[[0,.27],[.16,.36],[.42,.405],[.66,.39],[.8,.375]],mat:'glass',tint:'#f2dcc2',handle:1,t:.035,bt:.07,pat:2,gold:1},orders:[.65,.74,.83],steps:12,sway:1.33,zeta:.045,foamMax:.03,foamRate:.15,foamRest:.015,foamDecay:.01,foamColor:'#a8703e',hot:1,crema:1},
- {name:'콜라',color:'#240b04',top:'#5a220f',alpha:.95,cup:{pr:[[0,.27],[.22,.305],[.5,.27],[.78,.32],[.98,.4]],mat:'glass',tint:'#cdeedd',t:.025,bt:.14,pat:3},orders:[.75,.82,.89],steps:16,sway:2.28,zeta:.04,foamMax:.1,foamRate:.5,foamRest:.008,foamDecay:.05,foamColor:'#caa07a',bubbles:1,cold:1,ice:3},
- {name:'카페라떼',color:'#c48f5e',top:'#e3b88a',alpha:1,cup:{pr:[[0,.2],[.1,.33],[.28,.44],[.48,.495],[.62,.5]],mat:'glass',tint:'#f7d4de',handle:1,t:.03,bt:.06,pat:4,gold:1},orders:[.8,.86,.92],steps:20,sway:2.29,zeta:.07,foamMax:.07,foamRate:.3,foamRest:.07,foamColor:'#f7ead8',art:1},
- {name:'생맥주',color:'#f0a419',top:'#ffc955',alpha:.86,cup:{pr:[[0,.33],[.1,.38],[.5,.415],[.86,.4],[.98,.405]],mat:'glass',tint:'#f6e2a8',handle:1,t:.045,bt:.13,pat:5},orders:[.85,.9,.94],steps:26,sway:2.37,foamDamp:.2,zeta:.05,foamMax:.16,foamRate:.6,foamRest:.11,foamDecay:.012,foamColor:'#fff6e2',bubbles:1,cold:1,head:1},
- {name:'마티니',color:'#d9e6a8',top:'#f3f9da',alpha:.55,cup:{pr:[[0,.02],[.08,.12],[.22,.27],[.38,.41],[.55,.55]],mat:'glass',tint:'#ddd6f5',stem:.55,t:.015,bt:.03,pat:6,gold:1},orders:[.85,.9,.94],steps:32,sway:1.13,zeta:.035,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff',olive:1,cold:1},
+ {name:'물 한 잔',color:'#5fb6df',top:'#bfe7fa',alpha:.38,cup:{pr:[[0,.33],[.12,.355],[.45,.385],[.85,.4]],mat:'glass',tint:'#cfe9f7',t:.035,bt:.14,pat:1},orders:[.75,.83,.9],steps:8,sway:1.02,zeta:.03,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff',cold:1},
+ {name:'아메리카노',color:'#3d2012',top:'#6b3b1f',alpha:.97,cup:{pr:[[0,.27],[.16,.36],[.42,.405],[.66,.39],[.8,.375]],mat:'glass',tint:'#f2dcc2',handle:1,t:.035,bt:.07,pat:2,gold:1},orders:[.75,.83,.9],steps:12,sway:1.33,zeta:.045,foamMax:.03,foamRate:.15,foamRest:.015,foamDecay:.01,foamColor:'#a8703e',hot:1,crema:1},
+ {name:'콜라',color:'#240b04',top:'#5a220f',alpha:.95,cup:{pr:[[0,.27],[.22,.305],[.5,.27],[.78,.32],[.98,.4]],mat:'glass',tint:'#cdeedd',t:.025,bt:.14,pat:3},orders:[.75,.83,.9],steps:16,sway:2.28,zeta:.04,foamMax:.1,foamRate:.5,foamRest:.008,foamDecay:.05,foamColor:'#caa07a',bubbles:1,cold:1,ice:3},
+ {name:'카페라떼',color:'#c48f5e',top:'#e3b88a',alpha:1,cup:{pr:[[0,.2],[.1,.33],[.28,.44],[.48,.495],[.62,.5]],mat:'glass',tint:'#f7d4de',handle:1,t:.03,bt:.06,pat:4,gold:1},orders:[.75,.83,.9],steps:20,sway:2.29,zeta:.07,foamMax:.07,foamRate:.3,foamRest:.07,foamColor:'#f7ead8',art:1},
+ {name:'생맥주',color:'#f0a419',top:'#ffc955',alpha:.86,cup:{pr:[[0,.33],[.1,.38],[.5,.415],[.86,.4],[.98,.405]],mat:'glass',tint:'#f6e2a8',handle:1,t:.045,bt:.13,pat:5},orders:[.75,.83,.9],steps:26,sway:2.37,foamDamp:.2,zeta:.05,foamMax:.16,foamRate:.6,foamRest:.11,foamDecay:.012,foamColor:'#fff6e2',bubbles:1,cold:1,head:1},
+ {name:'마티니',color:'#d9e6a8',top:'#f3f9da',alpha:.55,cup:{pr:[[0,.02],[.08,.12],[.22,.27],[.38,.41],[.55,.55]],mat:'glass',tint:'#ddd6f5',stem:.55,t:.015,bt:.03,pat:6,gold:1},orders:[.75,.83,.9],steps:32,sway:1.13,zeta:.035,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff',olive:1,cold:1},
  /* harder than the cocktail: a foaming flute, a big wine bowl, a shallow coupe, a wide soup bowl */
- {name:'샴페인',color:'#e9c86a',top:'#fff1bf',alpha:.6,cup:{pr:[[0,.03],[.1,.115],[.35,.165],[.65,.168],[.88,.15]],mat:'glass',tint:'#f8edc8',stem:.5,t:.012,bt:.03,pat:7,gold:1},orders:[.78,.85,.91],steps:34,sway:2,zeta:.04,foamMax:.35,foamRate:1.3,foamRest:.03,foamDecay:.09,foamColor:'#fffbe8',bubbles:1,cold:1,head:1,fizz:.1},
- {name:'레드 와인',color:'#33030d',top:'#6a0f22',alpha:.92,cup:{pr:[[0,.03],[.08,.22],[.25,.355],[.45,.375],[.62,.33],[.72,.3]],mat:'glass',tint:'#eadcf0',stem:.42,t:.012,bt:.03,pat:8},orders:[.8,.86,.92],steps:36,sway:1.83,zeta:.028,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff'},
+ {name:'샴페인',color:'#e9c86a',top:'#fff1bf',alpha:.6,cup:{pr:[[0,.03],[.1,.115],[.35,.165],[.65,.168],[.88,.15]],mat:'glass',tint:'#f8edc8',stem:.5,t:.012,bt:.03,pat:7,gold:1},orders:[.75,.83,.9],steps:34,sway:2,zeta:.04,foamMax:.35,foamRate:1.3,foamRest:.03,foamDecay:.09,foamColor:'#fffbe8',bubbles:1,cold:1,head:1,fizz:.1},
+ {name:'레드 와인',color:'#33030d',top:'#6a0f22',alpha:.92,cup:{pr:[[0,.03],[.08,.22],[.25,.355],[.45,.375],[.62,.33],[.72,.3]],mat:'glass',tint:'#eadcf0',stem:.42,t:.012,bt:.03,pat:8},orders:[.75,.83,.9],steps:36,sway:1.83,zeta:.028,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff'},
  {name:'블루 칵테일',color:'#1460b8',top:'#3fa9f0',alpha:.72,cup:{pr:[[0,.02],[.05,.2],[.13,.36],[.22,.46],[.3,.52]],mat:'glass',tint:'#cfe6fb',stem:.5,t:.012,bt:.03,pat:9,gold:1},orders:[.75,.83,.9],steps:38,sway:1.55,zeta:.03,foamMax:0,foamRate:0,foamRest:0,foamColor:'#fff',olive:1,garnish:'#c8102e',cold:1},
  {name:'토마토 수프',color:'#a82a14',top:'#d94a24',alpha:1,cup:{pr:[[0,.32],[.08,.5],[.2,.6],[.32,.66]],mat:'glass',tint:'#eef2ea',t:.04,bt:.06,pat:10},orders:[.75,.83,.9],steps:40,sway:0.63,zeta:.06,foamMax:.02,foamRate:.1,foamRest:.012,foamDecay:.01,foamColor:'#c94022',hot:1,crema:1}
 ];
@@ -152,7 +152,7 @@ const resize=()=>{const r=stage.getBoundingClientRect();DPR=Math.min(2,window.de
 const stageRO=new ResizeObserver(resize);stageRO.observe(stage);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261211-100511';
+const BUILD='20261211-102837';
 const checkUpdate=()=>{if(!/\.github\.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('sv_upd')===m[1])return;sessionStorage.setItem('sv_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})};
@@ -255,8 +255,8 @@ function step(fake){if(S.phase!=='walk')return;S.steps++;S.stepFx=1;
  if(fake){const s=Math.random()<.5?-1:1;S.ax+=s*(1.2+Math.random()*2.4)*(1+S.idx*.12);S.az+=(Math.random()-.3)*2.6}
  if(S.steps>=GOAL()){S.phase='arrive';S.hold=0;S.walk=false;ui()}}
 function finish(gaveUp){const st=STAGES[S.idx];S.phase='result';S.pour=S.walk=false;
- const del=Math.min(1,S.vol),keep=S.depart>0?Math.min(1,S.vol/S.depart):0,ok=!gaveUp&&del>=ORD()-.005;
- const stars=ok?(keep>=.95?3:keep>=.85?2:1):0,tip=ok?Math.round(TIP[S.idx]*(1+.3*S.tier)*[0,.6,1,1.5][stars]*del/10)*10:0;
+ const del=Math.min(1,S.vol),keep=S.depart>0?Math.min(1,S.vol/S.depart):0,ok=!gaveUp&&keep>.9;/* fail once 10% or more is spilled */
+ const stars=ok?(keep>=.98?3:keep>=.95?2:1):0,tip=ok?Math.round(TIP[S.idx]*(1+.3*S.tier)*[0,.6,1,1.5][stars]*del/10)*10:0;
  if(stars>(best[bk(S.idx,S.tier)]||0)){best[bk(S.idx,S.tier)]=stars;try{localStorage.setItem('serve-best',JSON.stringify(best))}catch(e){}}
  if(ok){career.tips+=tip;career.best=Math.max(career.best,career.tips)}else career.strikes++;
  S.fired=career.strikes>=3;saveCareer();
@@ -265,10 +265,10 @@ function finish(gaveUp){const st=STAGES[S.idx];S.phase='result';S.pour=S.walk=fa
   $('r3l').textContent='이번 근무 팁';$('r3').textContent=won(career.tips);
   $('rm').textContent=`실수 3번으로 해고됐어요. 최고 기록은 ${won(career.best)}이에요.`;
   $('again').hidden=$('next').hidden=true;$('tomenu').textContent='다시 취직하기'}
- else{$('rt').textContent=gaveUp?'서빙 포기…':ok?(stars===3?'완벽한 서빙!':'서빙 완료!'):'주문량 미달…';
+ else{$('rt').textContent=gaveUp?'서빙 포기…':ok?(stars===3?'완벽한 서빙!':'서빙 완료!'):'너무 많이 흘렸어요…';
   $('rs').innerHTML=[0,1,2].map(i=>i<stars?'★':'<span class="off">★</span>').join('');
   $('r3l').textContent=ok?'받은 팁':'경고';$('r3').textContent=ok?'+'+won(tip):`${career.strikes}/3`;
-  $('rm').textContent=ok?`모은 팁 ${won(career.tips)}. 많이 지킬수록 팁이 커져요(별 3개면 1.5배).`:`경고 ${career.strikes}번째예요. ${3-career.strikes}번 더 실수하면 해고! 손님은 ${Math.round(ORD()*100)}% 이상을 원해요.`;
+  $('rm').textContent=ok?`모은 팁 ${won(career.tips)}. 많이 지킬수록 팁이 커져요(별 3개면 1.5배).`:`경고 ${career.strikes}번째예요. ${3-career.strikes}번 더 실수하면 해고! 10% 넘게 흘리면 실패예요.`;
   const last=S.tier>=TIERS-1;$('again').hidden=false;$('next').hidden=!ok||last&&S.idx>=STAGES.length-1;$('next').textContent=last?'다음 음료 →':'더 가득 채우기 →';$('tomenu').textContent='메뉴로'}
  $('result').hidden=false;ui()}
 function toMenu(){S.phase='menu';S.idx=4;S.vol=.82;S.foam=.12;S.drops=[];$('result').hidden=true;$('menu').hidden=false;renderCards();ui()}
@@ -282,7 +282,9 @@ function physics(dt){const st=STAGES[S.idx],c=st.cup;
   const j=S.walk&&S.phase==='walk'?1:0,f=Math.min(1,dt*6);
   S.tx+=(kx+j*2.2*Math.sin(S.t*9.1)-S.tx)*f;S.tz+=(kz+j*1.6*Math.sin(S.t*7.3)-S.tz)*f;S.ax*=Math.exp(-dt*7);S.az*=Math.exp(-dt*7)}
  if(S.phase==='walk'&&S.walk){S.stepT+=dt;if(S.stepT>.5){S.stepT=0;step(true)}}
- if(S.phase==='pour'&&S.pour){S.vol=Math.min(1.08,S.vol+.2*dt);S.foam=Math.min(st.foamMax,S.foam+st.foamRate*dt);S.vx+=(Math.random()-.5)*.25}
+ if(S.phase==='pour'&&S.pour){const o=ORD();S.vol=Math.min(o,S.vol+.2*dt);S.foam=Math.min(st.foamMax,S.foam+st.foamRate*dt);S.vx+=(Math.random()-.5)*.25;
+  /* pouring stops by itself exactly at the order line */
+  if(S.vol>=o){S.pour=false;b1.classList.remove('press');S.cd=0;buzz();ui()}}
  else if(S.foam>st.foamRest)S.foam=Math.max(st.foamRest,S.foam-(st.foamDecay||.02)*dt);
  if(S.vol<.01)S.foam=0;
  const h=levelOf(c,S.vol*capA(c)),hd=Math.max(h,.05),D=2*halfW(c,hd);
@@ -299,6 +301,7 @@ function physics(dt){const st=STAGES[S.idx],c=st.cup;
   if(st.fizz)S.foam=Math.min(st.foamMax,S.foam+st.fizz*Math.hypot(S.vx,S.vz)*dt);
   const fo=edge+S.foam*c.h-c.h;
   if(fo>0&&S.foam>0){S.foam=Math.max(0,S.foam-2*fo/c.h*dt);if(st.fizz)S.vol-=Math.min(S.vol,fo/c.h*dt);if(Math.random()<.35)spawn(st.foamColor,c)}
+  if((S.phase==='walk'||S.phase==='arrive')&&S.depart>0&&S.vol<=S.depart*.9){finish();return}
   S.art=Math.max(0,S.art-Math.max(0,Math.hypot(S.vx,S.vz)-.6)*.25*dt)}
  for(const p of S.drops){p.vy-=5*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}
  S.drops=S.drops.filter(p=>p.y>-.7-(c.stem||0));
@@ -643,8 +646,8 @@ function ui(){const st=STAGES[S.idx],ph=S.phase;
  if(ph==='walk'){b1.textContent=sens.ok?'버튼으로 걷기':'꾹 눌러 걷기';b2.textContent='포기';b2.className=''}
  if(ph==='arrive'){b2.textContent='포기';b2.className=''}
  $('mk').hidden=ph!=='pour';$('mk').style.left=`calc(${ORD()*100}% - 1px)`;
- const hint={pour:`${['','한 번 더 가득! ','최대한 가득! '][S.tier]}주문선(${Math.round(ORD()*100)}%)까지 채우면 출발할 수 있어요.`+(st.foamMax>.05?' 거품이 가라앉길 기다려도 돼요.':''),
-  walk:sens.ok?'폰을 쟁반처럼 수평으로 들고 걸어가세요.':'걷기 버튼을 누른 채, 화면을 끌어 균형을 잡으세요.',
+ const hint={pour:S.vol>=ORD()-.001?`주문선(${Math.round(ORD()*100)}%)까지 채웠어요. 출발하세요! 10% 넘게 흘리면 실패예요.`:`${['','한 번 더 가득! ','최대한 가득! '][S.tier]}꾹 누르면 주문선(${Math.round(ORD()*100)}%)에서 저절로 멈춰요.`,
+  walk:sens.ok?'폰을 쟁반처럼 수평으로 들고 걸어가세요. 10% 넘게 흘리면 실패!':'걷기 버튼을 누른 채, 화면을 끌어 균형을 잡으세요.',
   calib:'수평 맞추기: 폰을 바닥에 화면이 위로 오게 내려놓고 2초간 가만히 두세요.',arrive:sens.ok?'도착! 테이블이나 바닥에 폰을 내려놓고 손을 떼세요. 완전히 멈추면 끝나요.':'도착! 손을 떼고 기다리면 내려놓아요.',menu:'',result:''}[ph];
  $('hint').textContent=hint}
 let lastHud='';
