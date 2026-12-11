@@ -110,7 +110,8 @@ footer{padding-block:4px 14px}
     <p>폰이 쟁반이에요. 잔을 가득 채우고, 목표 걸음만큼 걸어가서, 조심히 내려놓으세요.</p>
     <span class="pill" id="pill">센서 확인 중</span>
     <div class="grid" id="cards"></div>
-    <div class="btns" style="margin-bottom:12px"><button id="recal">수평 다시 맞추기</button></div>
+    <div class="btns" style="margin-bottom:12px"><button id="recal">수평 다시 맞추기</button><button id="install" class="main" hidden>📲 앱으로 설치</button></div>
+    <p class="note" id="installHint" hidden>앱으로 깔기: 크롬 오른쪽 위 ⋮ 메뉴 → "앱 설치" 또는 "홈 화면에 추가"</p>
     <p class="note">걸으면서 화면을 봐야 하는 게임이에요. 장애물 없는 넓은 곳에서 주변을 살피며 플레이하세요.</p>
     <p class="note">센서가 없으면 데모 모드로 돌아가요. 화면을 끌거나 방향키로 기울이고, 걷기 버튼(또는 스페이스바)을 꾹 누르세요.</p>
   </section>
@@ -152,10 +153,21 @@ const resize=()=>{const r=stage.getBoundingClientRect();DPR=Math.min(2,window.de
 const stageRO=new ResizeObserver(resize);stageRO.observe(stage);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261211-105425';
+const BUILD='20261211-130655';
 const checkUpdate=()=>{if(!/\.github\.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('sv_upd')===m[1])return;sessionStorage.setItem('sv_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})};
+/* install as an app: a pass-through service worker makes Chrome offer installation; it never caches, so updates still arrive */
+(()=>{const onPages=/\.github\.io$/.test(location.hostname);
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ if(onPages&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if(standalone||!onPages)return;
+ let ev=null;const btn=document.getElementById('install'),hint=document.getElementById('installHint');
+ hint.hidden=false;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.hidden=false;hint.hidden=true});
+ btn.addEventListener('click',async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(e){}ev=null;btn.hidden=true});
+ addEventListener('appinstalled',()=>{btn.hidden=true;hint.hidden=true});
+})();
 /* keep the screen on while carrying a drink (Android Chrome) */
 let wake=null;
 const keepAwake=()=>{try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(l=>{wake=l;l.addEventListener('release',()=>{wake=null})}).catch(()=>{})}catch(e){}};
