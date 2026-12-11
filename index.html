@@ -152,7 +152,7 @@ const resize=()=>{const r=stage.getBoundingClientRect();DPR=Math.min(2,window.de
 const stageRO=new ResizeObserver(resize);stageRO.observe(stage);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* auto-update: on the hosted copy, compare this build stamp with the file on the server and reload to the newest one */
-const BUILD='20261211-102837';
+const BUILD='20261211-105425';
 const checkUpdate=()=>{if(!/\.github\.io$/.test(location.hostname)||BUILD.indexOf('__')===0)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1].indexOf('__')===0)return;
   try{if(sessionStorage.getItem('sv_upd')===m[1])return;sessionStorage.setItem('sv_upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})};
@@ -249,7 +249,7 @@ function calibDone(){const n=S.calibNext;S.calibNext=null;S.hold=0;if(n==='menu'
 function calibStep(dt){const s=stillness(),mb=s.mb,mg=s.mg,ok=s.ok&&Math.abs(mb)<20&&Math.abs(mg)<20;
  S.hold=ok?S.hold+dt:0;
  if(S.hold>=2){sens.b0=mb;sens.g0=mg;sens.cal=true;try{localStorage.setItem('serve-level',JSON.stringify({b:mb,g:mg}))}catch(e){}S.cd=0;buzz();calibDone()}}
-function depart(){if(S.vol<ORD())return;S.depart=Math.min(1,S.vol);S.phase='walk';S.steps=0;S.pour=false;ui()}
+function depart(){if(!ready())return;S.depart=Math.min(1,S.vol);S.phase='walk';S.steps=0;S.pour=false;ui()}
 function step(fake){if(S.phase!=='walk')return;S.steps++;S.stepFx=1;
  if(!fake){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
  if(fake){const s=Math.random()<.5?-1:1;S.ax+=s*(1.2+Math.random()*2.4)*(1+S.idx*.12);S.az+=(Math.random()-.3)*2.6}
@@ -300,7 +300,7 @@ function physics(dt){const st=STAGES[S.idx],c=st.cup;
   /* sparkling drinks foam up again when shaken, and that foam is the drink running over */
   if(st.fizz)S.foam=Math.min(st.foamMax,S.foam+st.fizz*Math.hypot(S.vx,S.vz)*dt);
   const fo=edge+S.foam*c.h-c.h;
-  if(fo>0&&S.foam>0){S.foam=Math.max(0,S.foam-2*fo/c.h*dt);if(st.fizz)S.vol-=Math.min(S.vol,fo/c.h*dt);if(Math.random()<.35)spawn(st.foamColor,c)}
+  if(fo>0&&S.foam>0){S.foam=Math.max(0,S.foam-2*fo/c.h*dt);if(st.fizz&&S.phase!=='pour')S.vol-=Math.min(S.vol,fo/c.h*dt);if(Math.random()<.35)spawn(st.foamColor,c)}
   if((S.phase==='walk'||S.phase==='arrive')&&S.depart>0&&S.vol<=S.depart*.9){finish();return}
   S.art=Math.max(0,S.art-Math.max(0,Math.hypot(S.vx,S.vz)-.6)*.25*dt)}
  for(const p of S.drops){p.vy-=5*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}
@@ -651,11 +651,12 @@ function ui(){const st=STAGES[S.idx],ph=S.phase;
   calib:'수평 맞추기: 폰을 바닥에 화면이 위로 오게 내려놓고 2초간 가만히 두세요.',arrive:sens.ok?'도착! 테이블이나 바닥에 폰을 내려놓고 손을 떼세요. 완전히 멈추면 끝나요.':'도착! 손을 떼고 기다리면 내려놓아요.',menu:'',result:''}[ph];
  $('hint').textContent=hint}
 let lastHud='';
+const ready=()=>S.vol>=ORD()-.005;/* filled to the order line (small tolerance for rounding) */
 function hud(){const st=STAGES[S.idx],ph=S.phase;const pct=Math.round(Math.min(S.vol,1)*100);
- const s=`${pct}|${S.steps}|${ph}|${S.flash>.3}`;
+ const s=`${pct}|${S.steps}|${ph}|${S.flash>.3}|${ready()}`;
  if(s!==lastHud){lastHud=s;$('pct').textContent=pct+'%';$('pct').classList.toggle('hurt',S.flash>.3);$('stp').textContent=ph==='menu'?'–':`${Math.min(S.steps,GOAL())}/${GOAL()}`;
-  b2.disabled=ph==='pour'&&S.vol<ORD();}
- {const sf=S.stepFx>.3;if(sf!==S._sf){S._sf=sf;$('stp').style.color=sf?'var(--mint)':''}if(ph==='pour')b2.className=S.vol>=ORD()?'main':''}
+  b2.disabled=ph==='pour'&&!ready();}
+ {const sf=S.stepFx>.3;if(sf!==S._sf){S._sf=sf;$('stp').style.color=sf?'var(--mint)':''}if(ph==='pour')b2.className=ready()?'main':''}
  const w=ph==='pour'?Math.min(S.vol,1):ph==='walk'?S.steps/GOAL():ph==='arrive'?S.hold/1.5:ph==='calib'?S.hold/2:0;
  const bar=$('bar');bar.style.width=(Math.min(w,1)*100)+'%';bar.style.background=ph==='arrive'||ph==='calib'?'var(--mint)':'var(--gold)'}
 
